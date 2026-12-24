@@ -13,6 +13,8 @@ Read every session. Gotchas, open bugs, failed attempts and fixes. One line each
 - Playwright `connectOverCDP` to the running test Chrome timed out once; reading tabs over the raw CDP WebSocket works.
 - The Agent hook also blocks web page fetching; use a headless browser script instead.
 
-## Open (24 Dec): 50-client spread on the live link can exceed 1 s
-`scripts/load50.ts` from one laptop: first-to-last client gap per ball was 4 ms with 5 clients, up to ~0.9 s with 50 in most runs, and 1.4-2.2 s in some. Locally 8 ms. Cause not found yet (DO fan-out vs this network). M3 needs < 1 s: measure from a second network, then fix.
+## Closed (24 Dec): 50-client spread over 1 s from the owner's laptop
+Cause: that laptop's network, not the app. Same script from a cloud machine against the live link: worst spread 46 ms and 186 ms, all balls reached all 50 clients. From the laptop: up to 2.2 s. Nothing to fix.
 PBKDF2 login verified on the live Worker (0.3-0.5 s).
+
+24 Dec | local login 500 after changing database_id -> the local D1 is keyed by id, so it was empty -> `npm run dev` (applies migrations), not bare `wrangler dev`
