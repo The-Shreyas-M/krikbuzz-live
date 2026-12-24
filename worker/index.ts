@@ -1,7 +1,10 @@
 // HTTP routes. The same Worker also serves the built React app (see wrangler.jsonc "assets").
 import { Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
+import { codeAnswer, factSheet } from '../shared/facts'
+import { BUCKETS } from '../shared/predict'
 import { TEAMS } from '../shared/script'
+import { answerFromFacts, isAbusive } from './ai'
 import { type App, auth, requireAdmin, requireUser } from './auth'
 
 export { MatchDO } from './match-do'
@@ -30,6 +33,47 @@ app.get('/api/matches/:id/balls', knownMatch, async (c) => {
 app.post('/api/matches/:id/simulate', requireUser, requireAdmin, knownMatch, async (c) =>
   c.json({ ball: await match(c.env, c.req.param('id')).simulate() }),
 )
+
+// Reads a JSON body without throwing on bad input.
+const bodyOf = async (req: { json: () => Promise<unknown> }) => ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>
+
+app.post('/api/matches/:id/predictions', requireUser, knownMatch, async (c) => {
+  const body = await bodyOf(c.req)
+  const bucket = BUCKETS.find((b) => b === body.bucket)
+  const innings = Number(body.innings)
+  const over = Number(body.over)
+  if (!bucket || !Number.isInteger(innings) || !Number.isInteger(over))
+    return c.json({ error: 'Send innings, over and bucket "0-5", "6-10" or "11+"' }, 400)
+  const result = await match(c.env, c.req.param('id')).predict(c.get('user'), innings, over, bucket)
+  return result.ok ? c.json({ ok: true }, 201) : c.json({ error: result.error }, 409)
+})
+
+app.get('/api/matches/:id/leaderboard', knownMatch, async (c) =>
+  c.json({ leaderboard: await match(c.env, c.req.param('id')).leaderboard() }),
+)
+
+app.get('/api/matches/:id/chat', knownMatch, async (c) =>
+  c.json({ messages: await match(c.env, c.req.param('id')).chatHistory() }),
+)
+
+app.post('/api/matches/:id/chat', requireUser, knownMatch, async (c) => {
+  const text = String((await bodyOf(c.req)).text ?? '').trim()
+  if (!text || text.length > 200) return c.json({ error: 'Messages are 1 to 200 characters' }, 400)
+  const room = match(c.env, c.req.param('id'))
+  if (!(await room.allow(`chat:${c.get('user').id}`))) return c.json({ error: 'Slow down: 5 messages per 10 seconds' }, 429)
+  if (await isAbusive(c.env, text)) return c.json({ error: 'Message blocked: keep it friendly' }, 422)
+  return c.json({ message: await room.postChat(c.get('user').name, text) }, 201)
+})
+
+app.post('/api/matches/:id/ask', requireUser, knownMatch, async (c) => {
+  const question = String((await bodyOf(c.req)).question ?? '').trim()
+  if (!question || question.length > 200) return c.json({ error: 'Questions are 1 to 200 characters' }, 400)
+  const room = match(c.env, c.req.param('id'))
+  if (!(await room.allow(`ask:${c.get('user').id}`))) return c.json({ error: 'Slow down: 5 questions per 10 seconds' }, 429)
+  const all = await room.getBalls(0)
+  const balls = all.filter((b) => b.game === all.at(-1)?.game) // current game only
+  return c.json({ answer: codeAnswer(question, balls) ?? (await answerFromFacts(c.env, question, factSheet(balls))) })
+})
 
 app.get('/ws', (c) => {
   const id = c.req.query('matchId') ?? ''

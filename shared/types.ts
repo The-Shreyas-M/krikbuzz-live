@@ -28,5 +28,19 @@ export interface Ball extends Delivery {
   battingTeam: string
   score: Score
   commentary: string | null
+  next: { innings: 1 | 2; over: number } // the over fans can predict now
   ts: number
+}
+
+export interface ChatMessage {
+  id: number
+  name: string
+  text: string
+  ts: number
+}
+
+export interface Leader {
+  name: string
+  points: number
+  played: number
 }

@@ -1,7 +1,9 @@
 // One MatchDO per match: the only place sequence numbers are made, and the WebSocket hub.
 import { DurableObject } from 'cloudflare:workers'
+import { type Bucket, endsOver, openOver, pointsFor } from '../shared/predict'
 import { SCRIPT } from '../shared/script'
-import type { Ball } from '../shared/types'
+import type { Ball, ChatMessage, Leader } from '../shared/types'
+import { commentaryLine, plainLine } from './ai'
 import type { Env } from './env'
 
 const TICK_MS = 2500 // a ball at least every 3 seconds
@@ -13,6 +15,12 @@ export class MatchDO extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS balls (seq INTEGER PRIMARY KEY, game INTEGER, data TEXT)')
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS commentary (pos INTEGER PRIMARY KEY, text TEXT)')
+    ctx.storage.sql.exec(
+      'CREATE TABLE IF NOT EXISTS predictions (game INTEGER, innings INTEGER, over_no INTEGER, user_id TEXT, name TEXT, pick TEXT, points INTEGER, PRIMARY KEY (game, innings, over_no, user_id))',
+    )
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, text TEXT, ts INTEGER)')
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS attempts (key TEXT, ts INTEGER)')
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
 
@@ -32,17 +40,95 @@ export class MatchDO extends DurableObject<Env> {
     this.bowl()
   }
 
+  private bowled() {
+    return this.ctx.storage.sql.exec<{ seq: number | null }>('SELECT MAX(seq) AS seq FROM balls').one().seq ?? 0
+  }
+
   // Store the next ball, then send it to everyone. No await, so nothing can slip in between.
   private bowl(): Ball {
     const sql = this.ctx.storage.sql
-    const last = sql.exec<{ seq: number | null }>('SELECT MAX(seq) AS seq FROM balls').one().seq ?? 0
+    const last = this.bowled()
     const seq = last + 1
+    const pos = last % SCRIPT.length
     const game = Math.floor(last / SCRIPT.length) + 1
-    const ball: Ball = { type: 'ball', seq, game, ...SCRIPT[last % SCRIPT.length], commentary: null, ts: Date.now() }
+    const cached = sql.exec<{ text: string }>('SELECT text FROM commentary WHERE pos = ?', pos).toArray()[0]?.text
+    const { innings, over } = openOver(seq)
+    const ball: Ball = { type: 'ball', seq, game, ...SCRIPT[pos], commentary: cached ?? null, next: { innings, over }, ts: Date.now() }
     sql.exec('INSERT INTO balls (seq, game, data) VALUES (?, ?, ?)', seq, game, JSON.stringify(ball))
+    if (endsOver(seq)) this.settle(ball) // uses this over's balls, so before old games are deleted
     sql.exec('DELETE FROM balls WHERE game < ?', game - 1) // keep this game and the previous one
     this.broadcast(ball)
+    if (!cached) this.ctx.waitUntil(this.comment(pos, ball)) // never holds up the feed
     return ball
+  }
+
+  // Commentary arrives after the ball. AI lines are cached: each script ball costs one AI call, ever.
+  private async comment(pos: number, ball: Ball) {
+    const line = await commentaryLine(this.env, ball)
+    if (line) this.ctx.storage.sql.exec('INSERT OR REPLACE INTO commentary (pos, text) VALUES (?, ?)', pos, line)
+    const text = line ?? plainLine(ball)
+    this.ctx.storage.sql.exec("UPDATE balls SET data = json_set(data, '$.commentary', ?) WHERE seq = ?", text, ball.seq)
+    this.broadcast({ type: 'commentary', seq: ball.seq, text })
+  }
+
+  // The over just finished: give points to everyone who predicted it.
+  private settle({ game, innings, over }: Ball) {
+    const sql = this.ctx.storage.sql
+    const runs = this.ballsSince(0)
+      .filter((b) => b.game === game && b.innings === innings && b.over === over)
+      .reduce((sum, b) => sum + b.runsBat + b.extras, 0)
+    const picks = sql
+      .exec<{ user_id: string; pick: Bucket }>('SELECT user_id, pick FROM predictions WHERE game = ? AND innings = ? AND over_no = ?', game, innings, over)
+      .toArray()
+    for (const { user_id, pick } of picks)
+      sql.exec('UPDATE predictions SET points = ? WHERE game = ? AND innings = ? AND over_no = ? AND user_id = ?', pointsFor(pick, runs), game, innings, over, user_id)
+  }
+
+  // An over is locked as soon as its first ball is bowled: only openOver() is accepted.
+  async predict(user: { id: string; name: string }, innings: number, over: number, pick: Bucket) {
+    await this.wake()
+    const open = openOver(this.bowled())
+    if (innings !== open.innings || over !== open.over)
+      return { ok: false, error: `Locked. You can predict innings ${open.innings}, over ${open.over}.` }
+    const added = this.ctx.storage.sql.exec(
+      'INSERT OR IGNORE INTO predictions (game, innings, over_no, user_id, name, pick) VALUES (?, ?, ?, ?, ?, ?)',
+      open.game, innings, over, user.id, user.name, pick,
+    ).rowsWritten
+    return added ? { ok: true } : { ok: false, error: 'You already predicted this over' }
+  }
+
+  async leaderboard(): Promise<Leader[]> {
+    await this.wake()
+    return this.ctx.storage.sql
+      .exec<{ name: string; points: number; played: number }>(
+        'SELECT name, COALESCE(SUM(points), 0) AS points, COUNT(points) AS played FROM predictions GROUP BY user_id ORDER BY points DESC, played ASC LIMIT 20',
+      )
+      .toArray()
+  }
+
+  // Rate limit: at most 5 tries per key in any 10 seconds.
+  async allow(key: string) {
+    const sql = this.ctx.storage.sql
+    sql.exec('DELETE FROM attempts WHERE ts <= ?', Date.now() - 10_000)
+    if (sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM attempts WHERE key = ?', key).one().n >= 5) return false
+    sql.exec('INSERT INTO attempts (key, ts) VALUES (?, ?)', key, Date.now())
+    return true
+  }
+
+  async postChat(name: string, text: string): Promise<ChatMessage> {
+    await this.wake()
+    const ts = Date.now()
+    const { id } = this.ctx.storage.sql.exec<{ id: number }>('INSERT INTO chat (name, text, ts) VALUES (?, ?, ?) RETURNING id', name, text, ts).one()
+    this.ctx.storage.sql.exec('DELETE FROM chat WHERE id <= ?', id - 200)
+    this.broadcast({ type: 'chat', id, name, text, ts })
+    return { id, name, text, ts }
+  }
+
+  async chatHistory(): Promise<ChatMessage[]> {
+    const rows = this.ctx.storage.sql.exec<{ id: number; name: string; text: string; ts: number }>(
+      'SELECT id, name, text, ts FROM chat ORDER BY id DESC LIMIT 50',
+    )
+    return rows.toArray().reverse()
   }
 
   private broadcast(message: unknown) {

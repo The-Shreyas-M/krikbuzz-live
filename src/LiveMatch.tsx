@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Card } from '@astryxdesign/core/Card'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { Tab, TabList } from '@astryxdesign/core/TabList'
 import type { Ball } from '../shared/types'
+import type { Session } from './api'
+import { Ask, Chat, Leaders, Predict } from './Panels'
 import { useLiveMatch } from './useLiveMatch'
 
 function outcome(b: Ball) {
@@ -28,8 +31,17 @@ function byOver(balls: Ball[]) {
   return [...overs.entries()].reverse()
 }
 
-export function LiveMatch({ matchId, actions }: { matchId: string; actions?: ReactNode }) {
-  const { balls, status } = useLiveMatch(matchId)
+interface Props {
+  matchId: string
+  session: Session | null
+  onLogin: () => void
+  actions?: ReactNode
+}
+
+export function LiveMatch({ matchId, session, onLogin, actions }: Props) {
+  const { balls, messages, status } = useLiveMatch(matchId)
+  const [tab, setTab] = useState('balls')
+  const user = { matchId, session, onLogin }
   const latest = balls.at(-1)
   const overs = byOver(balls)
 
@@ -77,18 +89,31 @@ export function LiveMatch({ matchId, actions }: { matchId: string; actions?: Rea
         {status === 'reconnecting' && (
           <Banner status="warning" title="Connection lost" description="Reconnecting. Missed balls will be filled in." />
         )}
+        {latest?.next && <Predict {...user} next={latest.next} />}
         {actions}
       </div>
 
       <Card padding={4}>
-        <h2 className="feed-title">
-          Ball by ball
+        <div className="feed-title">
+          <TabList value={tab} onChange={setTab} size="sm" aria-label="Match sections">
+            <Tab value="balls" label="Balls" />
+            <Tab value="chat" label="Chat" />
+            <Tab value="ask" label="Ask" />
+            <Tab value="leaders" label="Leaders" />
+          </TabList>
           {latest && (
             <span className="mini">
               {latest.score.runs}/{latest.score.wickets} ({latest.score.overs})
             </span>
           )}
-        </h2>
+        </div>
+        {tab === 'chat' && <Chat {...user} messages={messages} />}
+        {tab === 'leaders' && <Leaders matchId={matchId} refresh={`${latest?.next?.innings}-${latest?.next?.over}`} />}
+        {/* kept mounted so earlier answers are not lost when switching tabs */}
+        <div hidden={tab !== 'ask'}>
+          <Ask {...user} />
+        </div>
+        <div hidden={tab !== 'balls'}>
         {overs.length === 0 && <p className="muted">No balls yet.</p>}
         {overs.slice(0, 12).map(([key, overBalls]) => {
           const last = overBalls.at(-1)!
@@ -113,7 +138,7 @@ export function LiveMatch({ matchId, actions }: { matchId: string; actions?: Rea
                     <Chip ball={b} />
                     <span>
                       {b.bowler} to {b.batter}
-                      {b.commentary && <span className="muted"> · {b.commentary}</span>}
+                      {b.commentary && <span className="commentary">{b.commentary}</span>}
                     </span>
                   </li>
                 ))}
@@ -121,6 +146,7 @@ export function LiveMatch({ matchId, actions }: { matchId: string; actions?: Rea
             </section>
           )
         })}
+        </div>
       </Card>
     </div>
   )

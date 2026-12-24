@@ -43,7 +43,7 @@ export function App() {
       contentPadding={4}
       topNav={<TopNav label="Main" heading={<TopNavHeading heading="Krikbuzz Live" />} endContent={account} />}
     >
-      <LiveMatch matchId={MATCH} actions={admin} />
+      <LiveMatch matchId={MATCH} session={session} onLogin={() => setLoginOpen(true)} actions={admin} />
       <Dialog isOpen={isLoginOpen} onOpenChange={setLoginOpen} purpose="form" width="min(420px, 100vw - 32px)">
         <DialogHeader title="Your account" onOpenChange={setLoginOpen} />
         <AuthForm onLogin={save} />

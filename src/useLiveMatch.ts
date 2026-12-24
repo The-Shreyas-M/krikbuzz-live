@@ -1,6 +1,6 @@
 // Live feed over WebSocket. On every reconnect it sends the last seq it saw, so the server replays the gap.
 import { useEffect, useState } from 'react'
-import type { Ball } from '../shared/types'
+import type { Ball, ChatMessage } from '../shared/types'
 
 export type Status = 'connecting' | 'live' | 'reconnecting'
 
@@ -8,6 +8,7 @@ const STALE_MS = 20_000 // balls arrive every few seconds, so silence this long 
 
 export function useLiveMatch(matchId: string) {
   const [balls, setBalls] = useState<Ball[]>([]) // current game only, oldest first
+  const [messages, setMessages] = useState<ChatMessage[]>([]) // oldest first
   const [status, setStatus] = useState<Status>('connecting')
 
   useEffect(() => {
@@ -18,6 +19,11 @@ export function useLiveMatch(matchId: string) {
     let retry: number | undefined
     let stopped = false
 
+    // Chat has no seq replay: reload the recent messages every time the socket opens.
+    function addChat(incoming: ChatMessage[]) {
+      setMessages((old) => [...new Map([...old, ...incoming].map((m) => [m.id, m])).values()].sort((a, b) => a.id - b.id).slice(-50))
+    }
+
     function connect() {
       const scheme = location.protocol === 'https:' ? 'wss' : 'ws'
       ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=${matchId}&since=${lastSeq}`)
@@ -25,11 +31,19 @@ export function useLiveMatch(matchId: string) {
       ws.onopen = () => {
         attempts = 0
         setStatus('live')
+        fetch(`/api/matches/${matchId}/chat`)
+          .then((res) => res.json())
+          .then((data: { messages: ChatMessage[] }) => addChat(data.messages))
+          .catch(() => {}) // live messages still arrive over the socket
       }
       ws.onmessage = (event) => {
         lastHeard = Date.now()
         if (event.data === 'pong') return
-        const ball = JSON.parse(event.data) as Ball
+        const message = JSON.parse(event.data)
+        if (message.type === 'chat') return addChat([message])
+        if (message.type === 'commentary')
+          return setBalls((old) => old.map((b) => (b.seq === message.seq ? { ...b, commentary: message.text } : b)))
+        const ball = message as Ball
         if (ball.type !== 'ball' || ball.seq <= lastSeq) return
         lastSeq = ball.seq
         setBalls((old) => (old.length && old[0].game !== ball.game ? [ball] : [...old, ball]))
@@ -56,5 +70,5 @@ export function useLiveMatch(matchId: string) {
     }
   }, [matchId])
 
-  return { balls, status }
+  return { balls, messages, status }
 }
