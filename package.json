@@ -1,0 +1,32 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite build && wrangler d1 migrations apply krikbuzz-db --local && wrangler dev",
+    "build": "tsc && tsc -p worker && vite build",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.34",
+    "@astryxdesign/theme-neutral": "^0.7.34",
+    "@stylexjs/stylex": "^0.19.2",
+    "hono": "^5.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.34",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
