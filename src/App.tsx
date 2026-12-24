@@ -20,8 +20,16 @@ export function App() {
     else localStorage.removeItem('session')
   }
 
+  const admin = session?.user.role === 'admin' && (
+    <Button
+      label="Next ball"
+      clickAction={async () => void (await post(`/api/matches/${MATCH}/simulate`, {}, session.token).catch(() => save(null)))}
+    />
+  )
+
   const account = session ? (
     <div className="account">
+      {admin}
       <span className="name">{session.user.name}</span>
       <Button variant="secondary" label="Log out" onClick={() => save(null)} />
     </div>
@@ -29,21 +37,14 @@ export function App() {
     <Button variant="primary" label="Log in" onClick={() => setLoginOpen(true)} />
   )
 
-  const admin = session?.user.role === 'admin' && (
-    <Button
-      label="Bowl next ball (admin)"
-      clickAction={async () => void (await post(`/api/matches/${MATCH}/simulate`, {}, session.token).catch(() => save(null)))}
-    />
-  )
-
   return (
     <AppShell
-      height="auto"
+      height="fill"
       mobileNav={false}
-      contentPadding={4}
+      contentPadding={3}
       topNav={<TopNav label="Main" heading={<TopNavHeading heading="Krikbuzz Live" />} endContent={account} />}
     >
-      <LiveMatch matchId={MATCH} session={session} onLogin={() => setLoginOpen(true)} actions={admin} />
+      <LiveMatch matchId={MATCH} session={session} onLogin={() => setLoginOpen(true)} />
       <Dialog isOpen={isLoginOpen} onOpenChange={setLoginOpen} purpose="form" width="min(420px, 100vw - 32px)">
         <DialogHeader title="Your account" onOpenChange={setLoginOpen} />
         <AuthForm onLogin={save} />

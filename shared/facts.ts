@@ -9,7 +9,7 @@ interface Bowler { name: string; runs: number; balls: number; wickets: number }
 
 const oversText = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`
 
-function playerStats(balls: Ball[]) {
+export function playerStats(balls: Ball[]) {
   const batters = new Map<string, Batter>()
   const bowlers = new Map<string, Bowler>()
   for (const b of balls) {

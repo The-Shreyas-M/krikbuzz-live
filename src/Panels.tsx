@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
+import { Collapsible } from '@astryxdesign/core/Collapsible'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { BUCKETS } from '../shared/predict'
 import type { Ball, ChatMessage, InningsSummary, Leader } from '../shared/types'
@@ -136,7 +137,7 @@ export function Ask({ matchId, session, onLogin }: Props) {
 }
 
 // Shows the last finished innings. Stays empty until there is one.
-export function Summary({ matchId, refresh }: { matchId: string; refresh: string }) {
+export function Summary({ matchId, refresh, innings }: { matchId: string; refresh: string; innings: number }) {
   const [summary, setSummary] = useState<InningsSummary | null>(null)
 
   useEffect(() => {
@@ -147,17 +148,18 @@ export function Summary({ matchId, refresh }: { matchId: string; refresh: string
   }, [matchId, refresh]) // reload when the innings changes
 
   if (!summary) return null
+  // A finished innings numbered at or above the one being played belongs to the previous match.
+  const when = summary.innings >= innings ? 'Last match, innings' : 'Innings'
   return (
     <section className="summary" aria-label="Innings summary">
-      <h2>
-        Innings {summary.innings} summary: {summary.team}
-      </h2>
-      <p>{summary.text}</p>
-      <ul>
-        {summary.highlights.map((h) => (
-          <li key={h}>{h}</li>
-        ))}
-      </ul>
+      <Collapsible trigger={`${when} ${summary.innings} summary: ${summary.team}`} defaultIsOpen={false}>
+        <p>{summary.text}</p>
+        <ul>
+          {summary.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      </Collapsible>
     </section>
   )
 }
@@ -178,7 +180,7 @@ export function Leaders({ matchId, refresh }: { matchId: string; refresh: string
 
   if (failed) return <p className="error">Could not load the leaderboard. It retries next over.</p>
   if (!leaders) return <p className="muted">Loading…</p>
-  if (!leaders.length) return <p className="muted">No predictions yet. Be the first.</p>
+  if (!leaders.length) return <p className="muted">No points yet. Predict an over to get on the board.</p>
   return (
     <ol className="list">
       {leaders.map((l, i) => (

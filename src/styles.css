@@ -1,46 +1,92 @@
-/* Astryx supplies the components and colours; this file only does page layout and the ball chips. */
-:root { --header: 47px; }
-@media (pointer: coarse) { :root { --header: 60px; } }
-.layout { display: grid; gap: 16px; max-width: 1040px; margin: 0 auto; align-items: start; grid-template-columns: minmax(0, 1fr); }
-.side { display: grid; gap: 12px; }
-@media (min-width: 880px) {
-  .layout { grid-template-columns: 400px minmax(0, 1fr); }
-  .side { position: sticky; top: 72px; }
+/* Astryx supplies the components; theme.ts the colours. This file does the one-screen layout, the board and the charts. */
+:root { --board: #0e3b2c; --chalk: #f6f3e4; --boundary: #ffd166; --ball: #b3262e; --team-a: #2a78d6; --team-b: #c98500; --line: color-mix(in srgb, currentColor 14%, transparent); }
+@media (prefers-color-scheme: dark) { :root { --board: #113f2f; --team-a: #3987e5; } }
+#root, #root > * { height: 100dvh; }
+
+.match { display: grid; gap: 12px; height: 100%; min-height: 420px; max-width: 1240px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.top { display: grid; gap: 8px; grid-column: 1 / -1; }
+.match > :last-child { min-height: 0; }
+.stats { display: grid; gap: 12px; min-height: 0; grid-template-rows: minmax(110px, 1fr) minmax(110px, 1fr) auto; }
+.stats h2 { font-size: 1rem; margin: 0 0 6px; }
+.stats p { font-size: 0.8125rem; }
+.feed-card { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; padding: 8px 12px 0; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.panel { overflow-y: auto; min-height: 0; padding-bottom: 12px; }
+.panel .stats { height: 100%; grid-template-rows: minmax(150px, 1fr) minmax(150px, 1fr); padding-top: 8px; box-sizing: border-box; }
+@media (min-width: 880px) { .match { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 560px; } }
+
+.this-over { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: 0.8125rem; font-weight: 700; }
+.chip.four { background: var(--boundary); border-color: var(--boundary); color: #1d1a0b; }
+.chip.six { background: var(--chalk); border-color: #b8a96a; color: #0e3b2c; box-shadow: 0 0 0 2px var(--boundary); }
+.chip.wicket { background: var(--ball); border-color: var(--ball); color: #fff; }
+/* the scoreboard, after the painted boards at a cricket ground */
+.board { display: grid; gap: 8px 24px; padding: 14px 18px; border-radius: 14px; background: var(--board); color: var(--chalk); border: 2px solid color-mix(in srgb, var(--chalk) 45%, var(--board)); font-variant-numeric: tabular-nums; }
+.board p, .board dl, .board dd { margin: 0; }
+.board :where(p, dt, dd, span) { color: inherit; }
+.board .team { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.score, .board-players b, .board-chase b { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+.score { font-size: clamp(3.25rem, 9vw, 5rem); line-height: 1; white-space: nowrap; }
+.score span { font-size: 1.5rem; font-weight: 600; opacity: 0.8; }
+.faint, .board dt { opacity: 0.75; font-size: 0.8125rem; }
+.board-players { display: grid; gap: 4px; align-content: center; }
+.board-players dd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid color-mix(in srgb, var(--chalk) 25%, transparent); }
+.board-players b { font-size: 1.75rem; color: var(--boundary); white-space: nowrap; }
+.board-players b span { font-size: 1.125rem; color: var(--chalk); }
+.board-chase { display: grid; gap: 4px; align-content: center; }
+.board-chase b { font-size: 1.75rem; color: var(--boundary); }
+@media (min-width: 880px) { .board { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); } }
+@media (max-width: 879px) {
+  .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; padding: 10px 12px; }
+  .board-chase { grid-column: 1 / -1; }
+  .board dt { display: none; }
+  .board-players dd { font-size: 0.875rem; }
+  .board-players b { font-size: 1.375rem; }
+  .board-chase b { font-size: 1.375rem; }
+  .board .faint { font-size: 0.75rem; }
+  .score { font-size: clamp(2.5rem, 13vw, 3.25rem); }
+  .score span { display: block; font-size: 1.125rem; }
+  .board-chase { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .board-chase > :not(.this-over):not(p) { width: 100%; }
+  .board-chase > .faint { display: none; }
+  .chip { width: 1.625rem; height: 1.625rem; font-size: 0.75rem; }
+  .feed .chip { width: 2rem; height: 2rem; }
+  .this-over { gap: 4px; }
 }
+
+.chart { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; margin: 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.stats > * { min-height: 0; }
+.chart figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.plot { position: relative; min-height: 0; overflow: hidden; }
+.plot svg { position: absolute; inset: 0; touch-action: pan-y; }
+.axes line { stroke: currentColor; opacity: 0.12; }
+.axes text, .target text { fill: currentColor; opacity: 0.65; font-size: 11px; }
+.target line { stroke: currentColor; stroke-dasharray: 5 4; opacity: 0.55; }
+.cross { stroke: currentColor; opacity: 0.35; }
+.out { fill: #d03b3b; stroke: var(--color-background-card, Canvas); stroke-width: 2; }
+.key { margin-right: 10px; }
+.key::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--key); margin-right: 4px; }
+
 h1 { font-size: 1rem; margin: 0; }
 h2 { font-size: 1.125rem; margin: 0 0 8px; }
 h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 0.875rem; margin: 16px 0 0; padding-bottom: 4px; }
 p { margin: 4px 0; }
 form { display: grid; gap: 12px; padding-top: 12px; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.row > :last-child { flex-shrink: 0; }
-/* on phones the feed title sticks under the header and keeps the score in view */
-.feed-title { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; position: sticky; top: var(--header); z-index: 1; margin: 0; padding: 8px 0; background: var(--color-background-card, Canvas); font-variant-numeric: tabular-nums; }
-@media (min-width: 880px) { .mini { display: none; } }
 .account { display: flex; align-items: center; gap: 8px; }
 .muted { opacity: 0.7; }
 .error { color: #c62828; }
-.scoreline { display: flex; align-items: center; gap: 16px; }
-.score { font-size: clamp(2.75rem, 14vw, 3.5rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .this-over { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.loading { display: grid; gap: 8px; margin-top: 12px; }
 .feed { list-style: none; margin: 0; padding: 0; }
 .feed li { display: grid; grid-template-columns: 2.75rem 2.25rem 1fr; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); font-variant-numeric: tabular-nums; }
-.chip { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); font-size: 0.875rem; font-weight: 600; }
-.chip.boundary { background: #1b5e20; color: #fff; }
-.chip.wicket { background: #b71c1c; color: #fff; }
 .buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .send { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .list { list-style: none; margin: 8px 0 0; padding: 0; }
 .list li { padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); overflow-wrap: anywhere; }
 .commentary { display: block; font-size: 0.875rem; opacity: 0.7; }
-.mini { font-weight: 700; text-align: center; }
-#root > * { min-height: 100dvh; }
 @media (max-width: 480px) { .name { display: none; } }
 /* bigger tap targets on touch screens */
 @media (pointer: coarse) { button, input { min-height: 44px; } }
 
-.summary { border-bottom: 1px solid var(--color-border, #8884); padding-bottom: 12px; margin-bottom: 12px; }
-.summary h2 { font-size: 1rem; margin: 8px 0 4px; }
-.summary p { margin: 0 0 4px; }
+.summary { border-bottom: 1px solid var(--line); padding: 8px 0; }
 .summary ul { margin: 0; padding-left: 20px; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

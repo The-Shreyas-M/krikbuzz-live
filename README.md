@@ -27,6 +27,7 @@ npm run dev                 # http://127.0.0.1:8787
 | Scoring, stored deliveries, `/balls?since=` | working (live) |
 | WebSocket live feed with replay | working (live) |
 | Live score screen, ball feed, login | working (live) |
+| One-screen scoreboard UI with runs-per-over and run-race charts (Meta Astryx theme) | working (live) |
 | Predictions and leaderboard | working (live) |
 | Chat with rate limit and AI moderation | working (live) |
 | AI commentary and "Ask the match" | working (live) |
@@ -40,7 +41,7 @@ npm run dev                 # http://127.0.0.1:8787
 
 **In building it:** Claude Code wrote the spec, server, UI and docs from my brief. A free model (opencode, big-pickle) wrote the prediction and contract tests.
 
-**How it was checked:** unit and contract tests (19/19 locally and against the live link), a 50-client script, and screenshots at phone and desktop widths.
+**How it was checked:** unit and contract tests (22/22 locally and against the live link), a 50-client script, and screenshots at phone and desktop widths.
 
 **AI mistakes caught:**
 - Generated commentary invented shot directions and maiden overs, and misspelt a name. Fixed with stricter prompts and checks in code.
