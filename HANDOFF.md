@@ -14,7 +14,8 @@
 3. Deploy (needs item below), then R4 predictions, R5 chat, R6-R7 AI, R8 UI.
 
 ## Blocked / waiting on owner
-- New Cloudflare account + `wrangler login`; OK on: Worker `krikbuzz-live` (with its MatchDO), D1 `krikbuzz-db`, secret `JWT_SECRET`.
+- Cloudflare auth is by API token (browser `wrangler login` failed twice): owner pastes `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` into `.env`. Then `npx wrangler whoami` + read-only listing to confirm it is the new account, not Lehra Flow's.
+- OK needed on: Worker `krikbuzz-live` (with its MatchDO), D1 `krikbuzz-db`, secret `JWT_SECRET`. A new account may also need a workers.dev subdomain chosen first.
 
 ## Notes
 - Test browser: Chrome with `--user-data-dir=.pw-profile --remote-debugging-port=9333` (signed in to the contest site). Never click Submit.
