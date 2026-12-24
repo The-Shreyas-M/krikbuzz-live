@@ -5,11 +5,11 @@ Tags: `[oc]` free model via `opencode run`, `[me]` orchestrator, `[tool]` orches
 
 ## Sprint 1 — auth, live simulator and replay working locally, then deployed  ← current
 
-- [ ] T1 [me] (R1) Vite + Hono Worker skeleton, /api/health — check: curl returns ok
-- [ ] T2 [me] (R1) signup, login, JWT, roles, test users — check: curl flows
-- [ ] T3 [me] (R2) match script, scorer, MatchDO, /balls — check: unit tests, curl
-- [ ] T4 [me] (R3) /ws replay + live — check: scripts/load50.ts
-- [ ] T5 [tool] (R8) Playwright persistent profile — check: screenshot
+- [x] T1 [me] (R1) Vite + Hono Worker skeleton, /api/health — check: curl returns ok
+- [x] T2 [me] (R1) signup, login, JWT, roles, test users — check: curl flows
+- [x] T3 [me] (R2) match script, scorer, MatchDO, /balls — check: unit tests, curl
+- [x] T4 [me] (R3) /ws replay + live — check: scripts/load50.ts
+- [x] T5 [tool] (R8) Playwright persistent profile — check: screenshot
 - [ ] T6 [me] (R3) deploy (needs new Cloudflare account + owner OK) — check: live /api/health
 
 **Done when:** health, auth, balls and ws pass locally and on the live link.

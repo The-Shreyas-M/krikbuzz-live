@@ -6,16 +6,16 @@
 
 ## State (24 Dec)
 - Server core written: health, signup/login, roles, match script, scorer, MatchDO with replay. `npm run build` and `npx vitest run` pass (3 tests).
-- NOT yet run: `npm run dev`, curl checks, `scripts/load50.ts`. No client UI yet. Nothing deployed, nothing pushed.
+- Local checks passed 24 Dec: auth, roles (401/403), balls, load50 (50 clients, 8 ms spread, replay without gaps). No client UI yet.
+- Live: placeholder Worker `krikbuzz-live` at https://krikbuzz-live.shreyas-mhatre-official.workers.dev (only `/api/health`). D1 and JWT_SECRET not created.
 
 ## Next step
-1. `npm run dev`, check T1-T4 with curl and `npx tsx scripts/load50.ts`, tick TODO.md.
-2. Create public GitHub repo (account in .gitcp.md) and push via gitcp.
-3. Deploy (needs item below), then R4 predictions, R5 chat, R6-R7 AI, R8 UI.
+1. Build R4 predictions, R5 chat, R6-R7 AI, R8 UI.
+2. Deploy the real app once the owner OKs D1 `krikbuzz-db` and secret `JWT_SECRET`.
 
 ## Blocked / waiting on owner
 - Cloudflare auth: API token in `.env`, verified 24 Dec (`wrangler whoami`). Account is empty (0 Workers; D1 and Pages lists showed nothing). No workers.dev subdomain yet: owner opens Workers & Pages in the dashboard once.
-- OK needed on: Worker `krikbuzz-live` (with its MatchDO), D1 `krikbuzz-db`, secret `JWT_SECRET`. A new account may also need a workers.dev subdomain chosen first.
+- OK needed on: D1 `krikbuzz-db`, secret `JWT_SECRET`.
 
 ## Notes
 - Test browser: Chrome with `--user-data-dir=.pw-profile --remote-debugging-port=9333` (signed in to the contest site). Never click Submit.
