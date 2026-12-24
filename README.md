@@ -30,7 +30,16 @@ npm run dev                 # http://127.0.0.1:8787
 | Predictions and leaderboard | working (live) |
 | Chat with rate limit and AI moderation | working (live) |
 | AI commentary and "Ask the match" | working (live) |
-| ARCHITECTURE.md, offline PWA, innings summary | not built yet |
+| Architecture notes ([ARCHITECTURE.md](ARCHITECTURE.md)) | done |
+| Offline PWA, innings summary | not built yet |
 
 ## AI usage
-Built with Claude Code. The server core was written by Claude from a written spec ([docs/SPEC.md](docs/SPEC.md)) and checked with unit tests, curl and the 50-client script.
+**In the product** (Workers AI, Llama 4 Scout): ball commentary, "Ask the match" for uncommon questions, chat moderation. AI is not used for scoring, sequence numbers, prediction points, auth or the common Ask answers. How its output is checked: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+**In building it:** Claude Code wrote the spec, server, UI and docs from my brief. A free model (opencode, big-pickle) wrote the prediction and contract tests.
+
+**How it was checked:** unit and contract tests (19/19 locally and against the live link), a 50-client script, and screenshots at phone and desktop widths.
+
+**AI mistakes caught:**
+- Generated commentary invented shot directions and maiden overs, and misspelt a name. Fixed with stricter prompts and checks in code.
+- The first number check let "forty runs" through. A test caught it.

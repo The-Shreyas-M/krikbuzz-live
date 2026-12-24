@@ -10,7 +10,7 @@
 - Live (deployed 24 Dec): https://krikbuzz-live.shreyas-mhatre-official.workers.dev with score screen, feed, login; D1 `krikbuzz-db` and `JWT_SECRET` created. Public repo pushed.
 
 ## Next step
-1. R9: README feature status + AI usage log, ARCHITECTURE.md (diagram, data model, trade-offs, the three walkthrough answers).
+1. R9 done 24 Dec (README AI usage, ARCHITECTURE.md). Owner reads ARCHITECTURE.md before the interview.
 2. R10-R11 extras (offline PWA scorecard, innings summary).
 - Done 24 Dec: R4 predictions, R5 chat, R6 commentary, R7 ask. Tests: `npx vitest run`; contract tests also need `LIVE_URL=<url>` (PowerShell: run from `C:`, Git Bash path casing breaks vitest).
 
