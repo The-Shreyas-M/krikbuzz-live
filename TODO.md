@@ -10,7 +10,7 @@ Tags: `[oc]` free model via `opencode run`, `[me]` orchestrator, `[tool]` orches
 - [x] T3 [me] (R2) match script, scorer, MatchDO, /balls — check: unit tests, curl
 - [x] T4 [me] (R3) /ws replay + live — check: scripts/load50.ts
 - [x] T5 [tool] (R8) Playwright persistent profile — check: screenshot
-- [ ] T6 [me] (R3) deploy (needs new Cloudflare account + owner OK) — check: live /api/health
+- [x] T6 [me] (R3) deploy (needs new Cloudflare account + owner OK) — check: live /api/health
 
 **Done when:** health, auth, balls and ws pass locally and on the live link.
 

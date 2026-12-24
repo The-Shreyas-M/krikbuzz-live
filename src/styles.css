@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; }
+body { margin: 0; background: Canvas; color: CanvasText; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+h1 { font-size: 1.5rem; margin: 0; }
+h2 { font-size: 1.125rem; margin: 0 0 8px; }
+p { margin: 4px 0; }
+form { display: grid; gap: 12px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.muted { opacity: 0.7; }
+.error { color: #c62828; }
+.score { font-size: 3rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: grid; grid-template-columns: 4.5rem 2.5rem 1fr; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid color-mix(in srgb, CanvasText 15%, transparent); }
+.over { font-variant-numeric: tabular-nums; opacity: 0.7; }
+.chip { display: grid; place-items: center; height: 2rem; border-radius: 999px; border: 1px solid color-mix(in srgb, CanvasText 30%, transparent); font-weight: 600; }
+.chip.boundary { background: #1b5e20; color: #fff; }
+.chip.wicket { background: #b71c1c; color: #fff; }

@@ -10,6 +10,6 @@
   "durable_objects": { "bindings": [{ "name": "MATCH", "class_name": "MatchDO" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MatchDO"] }],
   "d1_databases": [
-    { "binding": "DB", "database_name": "krikbuzz-db", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "DB", "database_name": "krikbuzz-db", "database_id": "1ce03f8b-89fc-46c9-bafb-8c093d9f15dd" }
   ]
 }

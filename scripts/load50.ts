@@ -27,7 +27,9 @@ sockets.forEach((s) => s.close())
 
 const seqs = [...arrivals.keys()].sort((a, b) => a - b).slice(1, -1) // skip partial first and last
 const complete = seqs.filter((s) => arrivals.get(s)!.length === CLIENTS)
-const worst = Math.max(...seqs.map((s) => Math.max(...arrivals.get(s)!) - Math.min(...arrivals.get(s)!)))
+const spreads = seqs.map((s) => Math.round(Math.max(...arrivals.get(s)!) - Math.min(...arrivals.get(s)!)))
+const worst = Math.max(...spreads)
+console.log(`spread per ball (ms): ${spreads.join(" ")}`)
 console.log(`${complete.length}/${seqs.length} balls reached all ${CLIENTS} clients; worst spread ${worst.toFixed(0)} ms`)
 
 const last = seqs.at(-1)!
