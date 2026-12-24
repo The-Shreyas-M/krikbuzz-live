@@ -14,7 +14,7 @@
 3. Deploy (needs item below), then R4 predictions, R5 chat, R6-R7 AI, R8 UI.
 
 ## Blocked / waiting on owner
-- Cloudflare auth is by API token (browser `wrangler login` failed twice): owner pastes `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` into `.env`. Then `npx wrangler whoami` + read-only listing to confirm it is the new account, not Lehra Flow's.
+- Cloudflare auth: API token in `.env`, verified 24 Dec (`wrangler whoami`). Account is empty (0 Workers; D1 and Pages lists showed nothing). No workers.dev subdomain yet: owner opens Workers & Pages in the dashboard once.
 - OK needed on: Worker `krikbuzz-live` (with its MatchDO), D1 `krikbuzz-db`, secret `JWT_SECRET`. A new account may also need a workers.dev subdomain chosen first.
 
 ## Notes
