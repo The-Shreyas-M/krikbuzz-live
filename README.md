@@ -27,7 +27,10 @@ npm run dev                 # http://127.0.0.1:8787
 | Scoring, stored deliveries, `/balls?since=` | working (live) |
 | WebSocket live feed with replay | working (live) |
 | Live score screen, ball feed, login | working (live) |
-| Predictions, chat, AI commentary, "Ask the match" | not built yet |
+| Predictions and leaderboard | working (live) |
+| Chat with rate limit and AI moderation | working (live) |
+| AI commentary and "Ask the match" | working (live) |
+| ARCHITECTURE.md, offline PWA, innings summary | not built yet |
 
 ## AI usage
 Built with Claude Code. The server core was written by Claude from a written spec ([docs/SPEC.md](docs/SPEC.md)) and checked with unit tests, curl and the 50-client script.
