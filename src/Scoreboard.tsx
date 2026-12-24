@@ -4,6 +4,7 @@ import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { StatusDot } from '@astryxdesign/core/StatusDot'
 import { playerStats } from '../shared/facts'
 import type { Ball } from '../shared/types'
+import { Ground } from './Ground'
 import type { Status } from './useLiveMatch'
 
 function outcome(b: Ball) {
@@ -98,6 +99,8 @@ export function Scoreboard({ balls, status }: { balls: Ball[]; status: Status })
             ))}
         </div>
       </div>
+
+      <Ground key={latest.seq} ball={latest} />
     </section>
   )
 }

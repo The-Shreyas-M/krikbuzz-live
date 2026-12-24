@@ -42,7 +42,7 @@ export function App() {
       height="fill"
       mobileNav={false}
       contentPadding={3}
-      topNav={<TopNav label="Main" heading={<TopNavHeading heading="Krikbuzz Live" />} endContent={account} />}
+      topNav={<TopNav label="Main" heading={<TopNavHeading logo={<img src="/bat-ball.svg" alt="" width="28" height="28" />} heading="Krikbuzz Live" />} endContent={account} />}
     >
       <LiveMatch matchId={MATCH} session={session} onLogin={() => setLoginOpen(true)} />
       <Dialog isOpen={isLoginOpen} onOpenChange={setLoginOpen} purpose="form" width="min(420px, 100vw - 32px)">

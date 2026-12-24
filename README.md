@@ -27,7 +27,7 @@ npm run dev                 # http://127.0.0.1:8787
 | Scoring, stored deliveries, `/balls?since=` | working (live) |
 | WebSocket live feed with replay | working (live) |
 | Live score screen, ball feed, login | working (live) |
-| One-screen scoreboard UI with runs-per-over and run-race charts (Meta Astryx theme) | working (live) |
+| One-screen scoreboard UI with runs-per-over and run-race charts (Meta Astryx theme), and an animated umpire, bowler and batter that act out each ball | working (live) |
 | Predictions and leaderboard | working (live) |
 | Chat with rate limit and AI moderation | working (live) |
 | AI commentary and "Ask the match" | working (live) |
