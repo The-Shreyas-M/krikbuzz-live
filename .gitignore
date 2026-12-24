@@ -1,0 +1,11 @@
+# opencode briefs and logs
+.oc/
+node_modules/
+dist/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+.pw-profile/
+screenshots/
