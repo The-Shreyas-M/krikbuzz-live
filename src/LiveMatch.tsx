@@ -95,17 +95,17 @@ export function LiveMatch({ matchId, session, onLogin, actions }: Props) {
 
       <Card padding={4}>
         <div className="feed-title">
-          <TabList value={tab} onChange={setTab} size="sm" aria-label="Match sections">
-            <Tab value="balls" label="Balls" />
-            <Tab value="chat" label="Chat" />
-            <Tab value="ask" label="Ask" />
-            <Tab value="leaders" label="Leaders" />
-          </TabList>
           {latest && (
             <span className="mini">
               {latest.score.runs}/{latest.score.wickets} ({latest.score.overs})
             </span>
           )}
+          <TabList layout="fill" value={tab} onChange={setTab} size="sm" aria-label="Match sections">
+            <Tab value="balls" label="Balls" />
+            <Tab value="chat" label="Chat" />
+            <Tab value="ask" label="Ask" />
+            <Tab value="leaders" label="Leaders" />
+          </TabList>
         </div>
         {tab === 'chat' && <Chat {...user} messages={messages} />}
         {tab === 'leaders' && <Leaders matchId={matchId} refresh={`${latest?.next?.innings}-${latest?.next?.over}`} />}

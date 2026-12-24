@@ -82,6 +82,8 @@ function numbersIn(text: string) {
 
 // True only if every number in the answer also appears in the facts.
 export function numbersMatch(answer: string, facts: string) {
+  // bigger number words are not converted, so an answer using one is rejected outright
+  if (/\b(thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b/i.test(answer)) return false
   const allowed = new Set(numbersIn(facts))
   return numbersIn(answer).every((n) => allowed.has(n))
 }

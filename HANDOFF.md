@@ -10,7 +10,9 @@
 - Live (deployed 24 Dec): https://krikbuzz-live.shreyas-mhatre-official.workers.dev with score screen, feed, login; D1 `krikbuzz-db` and `JWT_SECRET` created. Public repo pushed.
 
 ## Next step
-1. R4 predictions, R5 chat, R6-R7 AI, R8 UI polish.
+1. R9: README feature status + AI usage log, ARCHITECTURE.md (diagram, data model, trade-offs, the three walkthrough answers).
+2. R10-R11 extras (offline PWA scorecard, innings summary).
+- Done 24 Dec: R4 predictions, R5 chat, R6 commentary, R7 ask. Tests: `npx vitest run`; contract tests also need `LIVE_URL=<url>` (PowerShell: run from `C:`, Git Bash path casing breaks vitest).
 
 ## Blocked / waiting on owner
 - Cloudflare auth: API token in `.env`, verified 24 Dec (`wrangler whoami`). Account is empty (0 Workers; D1 and Pages lists showed nothing). No workers.dev subdomain yet: owner opens Workers & Pages in the dashboard once.

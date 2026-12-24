@@ -32,12 +32,12 @@ export function Predict({ matchId, session, onLogin, next }: Props & { next: Bal
   return (
     <Card padding={4}>
       <h2>
-        Predict over {next.over}
+        Runs in over {next.over}?
         {next.innings === 2 && ' (2nd innings)'}
       </h2>
       <div className="buckets" role="group" aria-label="Runs in the over">
         {BUCKETS.map((bucket) => (
-          <Button key={bucket} label={`${bucket} runs`} clickAction={() => pick(bucket)} />
+          <Button key={bucket} label={bucket} clickAction={() => pick(bucket)} />
         ))}
       </div>
       <p className="muted" role="status">
