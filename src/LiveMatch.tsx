@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
+import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
@@ -39,7 +40,7 @@ interface Props {
 }
 
 export function LiveMatch({ matchId, session, onLogin, actions }: Props) {
-  const { balls, messages, status } = useLiveMatch(matchId)
+  const { balls, messages, status, paused } = useLiveMatch(matchId)
   const [tab, setTab] = useState('balls')
   const user = { matchId, session, onLogin }
   const latest = balls.at(-1)
@@ -88,6 +89,12 @@ export function LiveMatch({ matchId, session, onLogin, actions }: Props) {
         </Card>
         {status === 'reconnecting' && (
           <Banner status="warning" title="Connection lost" description="Showing the last saved score. Reconnecting, and missed balls will be filled in." />
+        )}
+        {paused && (
+          <>
+            <Banner status="info" title="Match paused" description="It ran for two hours with nobody new watching." />
+            <Button label="Resume match" variant="primary" clickAction={() => location.reload()} />
+          </>
         )}
         {latest?.next && <Predict {...user} next={latest.next} />}
         {actions}

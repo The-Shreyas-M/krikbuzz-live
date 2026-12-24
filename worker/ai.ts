@@ -25,8 +25,9 @@ async function ask(env: Env, system: string, user: string, maxTokens: number, ti
 
 const BAD_WORDS = /\b(fuck\w*|shit\w*|bitch\w*|bastard|asshole|cunt|slut|whore|retard\w*|chutiya|madarchod|bhenchod|bhosdi\w*|gandu)\b/i
 
-export async function isAbusive(env: Env, text: string) {
+export async function isAbusive(env: Env, text: string, useAi: boolean) {
   if (BAD_WORDS.test(text)) return true // the word filter always runs, even with no AI
+  if (!useAi) return false
   const verdict = await ask(
     env,
     'You moderate a cricket fan chat. Reply with one word. BLOCK for insults, abuse, slurs, harassment, threats or sexual content aimed at a person or group, in English or Hinglish. ALLOW for everything else, including cricket talk like "smashed him" or "that killed the chase".',
@@ -51,7 +52,8 @@ export const plainLine = (b: Ball) => `${b.bowler} to ${b.batter}: ${resultOf(b)
 // Things the ball data never says (shot direction, type of delivery, maidens), so a line must not either.
 const INVENTED = /\b(leg side|off side|on side|covers?|mid-?wicket|mid-?on|mid-?off|square|third man|long[- ](on|off)|fine leg|maiden|yorker|bouncer|full toss|googly|catch|stumped|lbw)\b/i
 
-// One line from the ball data only. Returns null if the AI failed or said something unsupported.
+// One line from the ball data only. An unsupported line is swapped for the plain one (and cached, so it is
+// not asked for again). Returns null only if the AI itself failed.
 export async function commentaryLine(env: Env, b: Ball) {
   const facts = `Bowler: ${b.bowler}. Batter: ${b.batter}. Result: ${resultOf(b)}.`
   const line = await ask(
@@ -60,10 +62,15 @@ export async function commentaryLine(env: Env, b: Ball) {
     facts,
     50,
   )
-  if (!line || line.length > 160 || !numbersMatch(line, facts)) return null
-  if (INVENTED.test(line) || !(line.includes(b.batter) || line.includes(b.bowler))) return null
-  if (b.runsBat < 4 && /\b(boundary|four|six)\b/i.test(line)) return null
-  if (!b.wicket && /\b(wicket|bowled him|caught|gone|is out)\b/i.test(line)) return null
+  if (!line) return null
+  const unsupported =
+    line.length > 160 ||
+    !numbersMatch(line, facts) ||
+    INVENTED.test(line) ||
+    !(line.includes(b.batter) || line.includes(b.bowler)) ||
+    (b.runsBat < 4 && /\b(boundary|four|six)\b/i.test(line)) ||
+    (!b.wicket && /\b(wicket|bowled him|caught|gone|is out)\b/i.test(line))
+  if (unsupported) return plainLine(b)
   return line.replace(/^"|"$/g, '')
 }
 

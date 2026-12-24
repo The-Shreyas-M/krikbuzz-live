@@ -20,6 +20,7 @@ export function useLiveMatch(matchId: string) {
   const [balls, setBalls] = useState(() => saved(key)) // current game only, oldest first
   const [messages, setMessages] = useState<ChatMessage[]>([]) // oldest first
   const [status, setStatus] = useState<Status>('connecting')
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     let lastSeq = saved(key).at(-1)?.seq ?? 0
@@ -40,6 +41,7 @@ export function useLiveMatch(matchId: string) {
       lastHeard = Date.now()
       ws.onopen = () => {
         attempts = 0
+        setPaused(false)
         setStatus('live')
         fetch(`/api/matches/${matchId}/chat`)
           .then((res) => res.json())
@@ -51,11 +53,13 @@ export function useLiveMatch(matchId: string) {
         if (event.data === 'pong') return
         const message = JSON.parse(event.data)
         if (message.type === 'chat') return addChat([message])
+        if (message.type === 'paused') return setPaused(true)
         if (message.type === 'commentary')
           return setBalls((old) => old.map((b) => (b.seq === message.seq ? { ...b, commentary: message.text } : b)))
         const ball = message as Ball
         if (ball.type !== 'ball' || ball.seq <= lastSeq) return
         lastSeq = ball.seq
+        setPaused(false)
         setBalls((old) => (old.length && old[0].game !== ball.game ? [ball] : [...old, ball]))
       }
       ws.onclose = () => {
@@ -84,5 +88,5 @@ export function useLiveMatch(matchId: string) {
     if (balls.length) localStorage.setItem(key, JSON.stringify(balls))
   }, [key, balls])
 
-  return { balls, messages, status }
+  return { balls, messages, status, paused }
 }

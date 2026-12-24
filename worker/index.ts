@@ -65,7 +65,8 @@ app.post('/api/matches/:id/chat', requireUser, knownMatch, async (c) => {
   if (!text || text.length > 200) return c.json({ error: 'Messages are 1 to 200 characters' }, 400)
   const room = match(c.env, c.req.param('id'))
   if (!(await room.allow(`chat:${c.get('user').id}`))) return c.json({ error: 'Slow down: 5 messages per 10 seconds' }, 429)
-  if (await isAbusive(c.env, text)) return c.json({ error: 'Message blocked: keep it friendly' }, 422)
+  const useAi = await room.spend('chat', c.get('user').id, 100, 800)
+  if (await isAbusive(c.env, text, useAi)) return c.json({ error: 'Message blocked: keep it friendly' }, 422)
   return c.json({ message: await room.postChat(c.get('user').name, text) }, 201)
 })
 
@@ -76,7 +77,11 @@ app.post('/api/matches/:id/ask', requireUser, knownMatch, async (c) => {
   if (!(await room.allow(`ask:${c.get('user').id}`))) return c.json({ error: 'Slow down: 5 questions per 10 seconds' }, 429)
   const all = await room.getBalls(0)
   const balls = all.filter((b) => b.game === all.at(-1)?.game) // current game only
-  return c.json({ answer: codeAnswer(question, balls) ?? (await answerFromFacts(c.env, question, factSheet(balls))) })
+  const known = codeAnswer(question, balls) // free, no AI
+  if (known) return c.json({ answer: known })
+  if (!(await room.spend('ask', c.get('user').id, 30, 300)))
+    return c.json({ error: "Today's AI questions are used up. Top scorer, score and who is winning still work." }, 429)
+  return c.json({ answer: await answerFromFacts(c.env, question, factSheet(balls)) })
 })
 
 app.get('/ws', (c) => {

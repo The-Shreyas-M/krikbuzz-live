@@ -9,9 +9,11 @@ import type { Env } from './env'
 
 const TICK_MS = 2500 // a ball at least every 3 seconds
 const IDLE_MS = 10 * 60 * 1000
+const UNATTENDED_MS = 2 * 60 * 60 * 1000 // a forgotten tab must not use up the free daily limits
 
 export class MatchDO extends DurableObject<Env> {
   private lastSeen = 0
+  private lastVisit = Date.now() // last time someone opened the page
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -22,6 +24,7 @@ export class MatchDO extends DurableObject<Env> {
     )
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, text TEXT, ts INTEGER)')
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS summaries (innings INTEGER PRIMARY KEY, text TEXT)')
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ai_use (day TEXT, kind TEXT, user_id TEXT)')
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS attempts (key TEXT, ts INTEGER)')
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
@@ -30,6 +33,7 @@ export class MatchDO extends DurableObject<Env> {
   private async wake() {
     this.lastSeen = Date.now()
     if ((await this.ctx.storage.getAlarm()) === null) {
+      this.lastVisit = Date.now()
       this.bowl()
       await this.ctx.storage.setAlarm(Date.now() + TICK_MS)
     }
@@ -38,6 +42,7 @@ export class MatchDO extends DurableObject<Env> {
   async alarm() {
     const watched = this.ctx.getWebSockets().length > 0 || Date.now() - this.lastSeen < IDLE_MS
     if (!watched) return // pause until someone calls wake()
+    if (Date.now() - this.lastVisit > UNATTENDED_MS) return this.broadcast({ type: 'paused' })
     await this.ctx.storage.setAlarm(Date.now() + TICK_MS)
     this.bowl()
   }
@@ -138,6 +143,19 @@ export class MatchDO extends DurableObject<Env> {
     return true
   }
 
+  // Daily AI budget, per user and for everyone, so nobody can use up the free allowance.
+  async spend(kind: 'ask' | 'chat', userId: string, perUser: number, total: number) {
+    const sql = this.ctx.storage.sql
+    const day = new Date().toISOString().slice(0, 10) // the free allowance also resets at 00:00 UTC
+    sql.exec('DELETE FROM ai_use WHERE day < ?', day)
+    const used = sql
+      .exec<{ all: number; mine: number }>('SELECT COUNT(*) AS "all", COALESCE(SUM(user_id = ?), 0) AS mine FROM ai_use WHERE kind = ?', userId, kind)
+      .one()
+    if (used.mine >= perUser || used.all >= total) return false
+    sql.exec('INSERT INTO ai_use (day, kind, user_id) VALUES (?, ?, ?)', day, kind, userId)
+    return true
+  }
+
   async postChat(name: string, text: string): Promise<ChatMessage> {
     await this.wake()
     const ts = Date.now()
@@ -185,6 +203,7 @@ export class MatchDO extends DurableObject<Env> {
   // WebSocket upgrade: join, then replay missed balls.
   async fetch(request: Request): Promise<Response> {
     await this.wake()
+    this.lastVisit = Date.now()
     const since = new URL(request.url).searchParams.get('since')
     const { 0: client, 1: server } = new WebSocketPair()
     this.ctx.acceptWebSocket(server) // hibernatable

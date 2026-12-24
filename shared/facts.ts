@@ -67,6 +67,16 @@ export function highlights(balls: Ball[]) {
   ]
 }
 
+// Where the match stands, with no prediction.
+function standing({ innings, battingTeam, score }: Ball) {
+  const now = `${battingTeam} are ${score.runs}/${score.wickets} after ${score.overs} overs`
+  if (innings === 1 || score.target === null) return `${now}, batting first. There is no winner yet.`
+  const [overs, extra] = score.overs.split('.').map(Number)
+  const need = score.target - score.runs
+  if (need <= 0) return `${battingTeam} have reached the target of ${score.target}.`
+  return `${now}. They need ${need} more from ${120 - overs * 6 - extra} balls.`
+}
+
 // The most common questions never reach the AI. Returns null if code cannot answer.
 export function codeAnswer(question: string, balls: Ball[]): string | null {
   const q = question.toLowerCase()
@@ -82,6 +92,9 @@ export function codeAnswer(question: string, balls: Ball[]): string | null {
       : 'No wickets have fallen yet.'
   if (/^(what('s| is) the )?(current )?score\??$/.test(q.trim()))
     return `${last.battingTeam} are ${score.runs}/${score.wickets} after ${score.overs} overs.`
+  if (/best (play|perform)|man of the match/.test(q))
+    return `Top scorer: ${batters[0].name}, ${batters[0].runs} off ${batters[0].balls} balls. Best bowler: ${bowlers[0].name}, ${bowlers[0].wickets} for ${bowlers[0].runs}.`
+  if (/\bwin+(in+)?g\b|who('s| is) ahead/.test(q)) return standing(last)
   if (/run ?rate/.test(q) && !/required/.test(q)) return `The run rate is ${score.runRate}.`
   return null
 }

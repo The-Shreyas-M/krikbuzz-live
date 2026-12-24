@@ -33,6 +33,7 @@ MatchDO SQLite (one database per match):
 | `commentary` | pos, text | cache: one accepted AI line per ball of the demo script |
 | `summaries` | innings, text | cache: AI recap of a finished innings |
 | `attempts` | key, ts | rate limit: 5 per 10 seconds |
+| `ai_use` | day, kind, user_id | daily AI budget: Ask 30 per user and 300 in all; chat moderation 100 and 800, then the word list only |
 
 ## Offline
 `public/sw.js` saves the page and its scripts (network first), and the browser keeps the current game's balls in `localStorage`. With no network the last score still opens; on reconnect it asks for everything after the last saved `seq`.
@@ -63,5 +64,5 @@ The fan-out. One MatchDO is single-threaded and writes each ball to every socket
 | WebSockets with hibernation | sub-second updates, no polling | the client needs its own reconnect and heartbeat |
 | Commentary arrives after the ball | AI never delays the score | the line appears a moment later |
 | AI has a 5 s timeout and a fallback everywhere | free quota can run out | plain commentary, Ask refuses, moderation drops to the word list |
-| Simulated match that pauses after 10 idle minutes | no paid data feed, stays free | not real cricket |
+| Simulated match that pauses after 10 idle minutes, or 2 hours with no new visitor | no paid data feed, stays free | not real cricket |
 | Redis (optional G1) skipped | one Durable Object already does the job | that item is not scored |
