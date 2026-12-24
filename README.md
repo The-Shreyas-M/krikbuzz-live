@@ -31,10 +31,12 @@ npm run dev                 # http://127.0.0.1:8787
 | Chat with rate limit and AI moderation | working (live) |
 | AI commentary and "Ask the match" | working (live) |
 | Architecture notes ([ARCHITECTURE.md](ARCHITECTURE.md)) | done |
-| Offline PWA, innings summary | not built yet |
+| AI innings summary with 3 highlights (G2) | working (live) |
+| Installable app, last score readable offline | working (live) |
+| Wicket push, voice Ask, your own AI key | not built |
 
 ## AI usage
-**In the product** (Workers AI, Llama 4 Scout): ball commentary, "Ask the match" for uncommon questions, chat moderation. AI is not used for scoring, sequence numbers, prediction points, auth or the common Ask answers. How its output is checked: [ARCHITECTURE.md](ARCHITECTURE.md).
+**In the product** (Workers AI, Llama 4 Scout): ball commentary, the innings summary paragraph, "Ask the match" for uncommon questions, chat moderation. AI is not used for scoring, sequence numbers, prediction points, auth or the common Ask answers or the three summary highlights. How its output is checked: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **In building it:** Claude Code wrote the spec, server, UI and docs from my brief. A free model (opencode, big-pickle) wrote the prediction and contract tests.
 

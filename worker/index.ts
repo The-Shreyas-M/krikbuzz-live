@@ -52,6 +52,10 @@ app.get('/api/matches/:id/leaderboard', knownMatch, async (c) =>
   c.json({ leaderboard: await match(c.env, c.req.param('id')).leaderboard() }),
 )
 
+app.get('/api/matches/:id/summary', knownMatch, async (c) =>
+  c.json({ summary: await match(c.env, c.req.param('id')).summary() }),
+)
+
 app.get('/api/matches/:id/chat', knownMatch, async (c) =>
   c.json({ messages: await match(c.env, c.req.param('id')).chatHistory() }),
 )

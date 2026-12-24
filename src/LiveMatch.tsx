@@ -6,7 +6,7 @@ import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
 import type { Ball } from '../shared/types'
 import type { Session } from './api'
-import { Ask, Chat, Leaders, Predict } from './Panels'
+import { Ask, Chat, Leaders, Predict, Summary } from './Panels'
 import { useLiveMatch } from './useLiveMatch'
 
 function outcome(b: Ball) {
@@ -87,7 +87,7 @@ export function LiveMatch({ matchId, session, onLogin, actions }: Props) {
           )}
         </Card>
         {status === 'reconnecting' && (
-          <Banner status="warning" title="Connection lost" description="Reconnecting. Missed balls will be filled in." />
+          <Banner status="warning" title="Connection lost" description="Showing the last saved score. Reconnecting, and missed balls will be filled in." />
         )}
         {latest?.next && <Predict {...user} next={latest.next} />}
         {actions}
@@ -114,6 +114,7 @@ export function LiveMatch({ matchId, session, onLogin, actions }: Props) {
           <Ask {...user} />
         </div>
         <div hidden={tab !== 'balls'}>
+        {latest && <Summary matchId={matchId} refresh={`${latest.game}-${latest.innings}`} />}
         {overs.length === 0 && <p className="muted">No balls yet.</p>}
         {overs.slice(0, 12).map(([key, overBalls]) => {
           const last = overBalls.at(-1)!

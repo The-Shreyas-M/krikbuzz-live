@@ -11,7 +11,7 @@
 
 ## Next step
 1. R9 done 24 Dec (README AI usage, ARCHITECTURE.md). Owner reads ARCHITECTURE.md before the interview.
-2. R10-R11 extras (offline PWA scorecard, innings summary).
+2. R10-R11 done 24 Dec (offline scorecard, innings summary at `/api/matches/:id/summary`). Left: R12 push/voice, R13 own-key box, both optional.
 - Done 24 Dec: R4 predictions, R5 chat, R6 commentary, R7 ask. Tests: `npx vitest run`; contract tests also need `LIVE_URL=<url>` (PowerShell: run from `C:`, Git Bash path casing breaks vitest).
 
 ## Blocked / waiting on owner

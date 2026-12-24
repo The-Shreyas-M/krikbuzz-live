@@ -39,3 +39,8 @@ form { display: grid; gap: 12px; padding-top: 12px; }
 @media (max-width: 480px) { .name { display: none; } }
 /* bigger tap targets on touch screens */
 @media (pointer: coarse) { button, input { min-height: 44px; } }
+
+.summary { border-bottom: 1px solid var(--color-border, #8884); padding-bottom: 12px; margin-bottom: 12px; }
+.summary h2 { font-size: 1rem; margin: 8px 0 4px; }
+.summary p { margin: 0 0 4px; }
+.summary ul { margin: 0; padding-left: 20px; }

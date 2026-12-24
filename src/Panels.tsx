@@ -4,7 +4,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { BUCKETS } from '../shared/predict'
-import type { Ball, ChatMessage, Leader } from '../shared/types'
+import type { Ball, ChatMessage, InningsSummary, Leader } from '../shared/types'
 import { post, type Session } from './api'
 
 interface Props {
@@ -132,6 +132,33 @@ export function Ask({ matchId, session, onLogin }: Props) {
         ))}
       </ul>
     </>
+  )
+}
+
+// Shows the last finished innings. Stays empty until there is one.
+export function Summary({ matchId, refresh }: { matchId: string; refresh: string }) {
+  const [summary, setSummary] = useState<InningsSummary | null>(null)
+
+  useEffect(() => {
+    fetch(api(matchId, 'summary'))
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((data: { summary: InningsSummary | null }) => setSummary(data.summary))
+      .catch(() => {}) // extra content: the live feed works without it
+  }, [matchId, refresh]) // reload when the innings changes
+
+  if (!summary) return null
+  return (
+    <section className="summary" aria-label="Innings summary">
+      <h2>
+        Innings {summary.innings} summary: {summary.team}
+      </h2>
+      <p>{summary.text}</p>
+      <ul>
+        {summary.highlights.map((h) => (
+          <li key={h}>{h}</li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

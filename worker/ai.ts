@@ -7,14 +7,14 @@ const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct'
 const TIMEOUT_MS = 5000
 
 // Returns the model's text, or null on any error, timeout or used-up free quota.
-async function ask(env: Env, system: string, user: string, maxTokens: number): Promise<string | null> {
+async function ask(env: Env, system: string, user: string, maxTokens: number, timeoutMs = TIMEOUT_MS): Promise<string | null> {
   try {
     const call = env.AI.run(MODEL, {
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       max_tokens: maxTokens,
       temperature: 0.2,
     }) as Promise<{ response?: string }>
-    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('AI timeout')), TIMEOUT_MS))
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('AI timeout')), timeoutMs))
     const { response } = await Promise.race([call, timeout])
     return response?.trim() || null
   } catch (error) {
@@ -65,6 +65,18 @@ export async function commentaryLine(env: Env, b: Ball) {
   if (b.runsBat < 4 && /\b(boundary|four|six)\b/i.test(line)) return null
   if (!b.wicket && /\b(wicket|bowled him|caught|gone|is out)\b/i.test(line)) return null
   return line.replace(/^"|"$/g, '')
+}
+
+// A short recap of a finished innings. Returns null if the AI failed or said something unsupported.
+export async function summaryLine(env: Env, facts: string) {
+  const text = await ask(
+    env,
+    'You are a cricket reporter. Sum up this finished innings in two short sentences, under 45 words in total. Use only the facts given. Copy names and numbers exactly, as digits. Never describe shots, deliveries, fielders or maidens.',
+    facts,
+    90,
+    20_000, // longer text than a commentary line, and nothing on screen waits for it
+  )
+  return text && text.length <= 400 && numbersMatch(text, facts) && !INVENTED.test(text) ? text : null
 }
 
 export async function answerFromFacts(env: Env, question: string, facts: string) {

@@ -4,15 +4,25 @@ import type { Ball, ChatMessage } from '../shared/types'
 
 export type Status = 'connecting' | 'live' | 'reconnecting'
 
+// The last balls are kept on the device, so the scorecard still shows with no network.
+function saved(key: string): Ball[] {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? '[]')
+  } catch {
+    return []
+  }
+}
+
 const STALE_MS = 20_000 // balls arrive every few seconds, so silence this long means a dead socket
 
 export function useLiveMatch(matchId: string) {
-  const [balls, setBalls] = useState<Ball[]>([]) // current game only, oldest first
+  const key = `balls:${matchId}`
+  const [balls, setBalls] = useState(() => saved(key)) // current game only, oldest first
   const [messages, setMessages] = useState<ChatMessage[]>([]) // oldest first
   const [status, setStatus] = useState<Status>('connecting')
 
   useEffect(() => {
-    let lastSeq = 0
+    let lastSeq = saved(key).at(-1)?.seq ?? 0
     let lastHeard = Date.now()
     let attempts = 0
     let ws: WebSocket
@@ -68,7 +78,11 @@ export function useLiveMatch(matchId: string) {
       window.clearInterval(heartbeat)
       ws.close()
     }
-  }, [matchId])
+  }, [matchId, key])
+
+  useEffect(() => {
+    if (balls.length) localStorage.setItem(key, JSON.stringify(balls))
+  }, [key, balls])
 
   return { balls, messages, status }
 }

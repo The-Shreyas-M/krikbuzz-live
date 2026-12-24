@@ -1,9 +1,10 @@
 // One MatchDO per match: the only place sequence numbers are made, and the WebSocket hub.
 import { DurableObject } from 'cloudflare:workers'
+import { highlights } from '../shared/facts'
 import { type Bucket, endsOver, openOver, pointsFor } from '../shared/predict'
 import { SCRIPT } from '../shared/script'
-import type { Ball, ChatMessage, Leader } from '../shared/types'
-import { commentaryLine, plainLine } from './ai'
+import type { Ball, ChatMessage, InningsSummary, Leader } from '../shared/types'
+import { commentaryLine, plainLine, summaryLine } from './ai'
 import type { Env } from './env'
 
 const TICK_MS = 2500 // a ball at least every 3 seconds
@@ -20,6 +21,7 @@ export class MatchDO extends DurableObject<Env> {
       'CREATE TABLE IF NOT EXISTS predictions (game INTEGER, innings INTEGER, over_no INTEGER, user_id TEXT, name TEXT, pick TEXT, points INTEGER, PRIMARY KEY (game, innings, over_no, user_id))',
     )
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, text TEXT, ts INTEGER)')
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS summaries (innings INTEGER PRIMARY KEY, text TEXT)')
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS attempts (key TEXT, ts INTEGER)')
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
@@ -104,6 +106,27 @@ export class MatchDO extends DurableObject<Env> {
         'SELECT name, COALESCE(SUM(points), 0) AS points, COUNT(points) AS played FROM predictions GROUP BY user_id ORDER BY points DESC, played ASC LIMIT 20',
       )
       .toArray()
+  }
+
+  // The last finished innings. The AI text is cached, because the demo script repeats.
+  async summary(): Promise<InningsSummary | null> {
+    await this.wake()
+    const sql = this.ctx.storage.sql
+    const all = this.ballsSince(0)
+    const now = all.at(-1)!
+    const done = [...all].reverse().find((b) => b.game !== now.game || b.innings !== now.innings)
+    if (!done) return null
+    const balls = all.filter((b) => b.game === done.game && b.innings === done.innings)
+    const points = highlights(balls)
+    let text = sql.exec<{ text: string }>('SELECT text FROM summaries WHERE innings = ?', done.innings).toArray()[0]?.text
+    if (!text) {
+      const { score } = done
+      const result = `${done.battingTeam} made ${score.runs} for ${score.wickets} in ${score.overs} overs.`
+      const line = await summaryLine(this.env, [result, ...points].join('\n'))
+      if (line) sql.exec('INSERT OR REPLACE INTO summaries (innings, text) VALUES (?, ?)', done.innings, line)
+      text = line ?? result
+    }
+    return { innings: done.innings, team: done.battingTeam, text, highlights: points }
   }
 
   // Rate limit: at most 5 tries per key in any 10 seconds.

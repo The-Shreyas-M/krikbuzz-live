@@ -15,7 +15,8 @@ Tags: `[oc]` free model via `opencode run`, `[me]` orchestrator, `[tool]` orches
 **Done when:** health, auth, balls and ws pass locally and on the live link.
 
 ## Later milestones
-- R4 predictions, R5 chat, R6-R7 AI, R8 UI, R9 tests and docs, R10-R12 extras, R13
+- Done 24 Dec: R4 predictions, R5 chat, R6-R7 AI, R8 UI, R9 tests and docs, R10 offline scorecard, R11 innings summary.
+- Open (optional): R12 push or voice Ask, R13 own AI key box.
 
 ## Parking lot
 -

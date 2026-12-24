@@ -31,7 +31,11 @@ MatchDO SQLite (one database per match):
 | `predictions` | game, innings, over_no, user_id, name, pick, points | primary key allows one pick per user per over |
 | `chat` | id, name, text, ts | last 200 |
 | `commentary` | pos, text | cache: one accepted AI line per ball of the demo script |
+| `summaries` | innings, text | cache: AI recap of a finished innings |
 | `attempts` | key, ts | rate limit: 5 per 10 seconds |
+
+## Offline
+`public/sw.js` saves the page and its scripts (network first), and the browser keeps the current game's balls in `localStorage`. With no network the last score still opens; on reconnect it asks for everything after the last saved `seq`.
 
 ## The three questions
 

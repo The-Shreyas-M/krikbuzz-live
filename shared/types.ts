@@ -39,6 +39,13 @@ export interface ChatMessage {
   ts: number
 }
 
+export interface InningsSummary {
+  innings: 1 | 2
+  team: string
+  text: string
+  highlights: string[]
+}
+
 export interface Leader {
   name: string
   points: number

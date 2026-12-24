@@ -54,6 +54,19 @@ export function factSheet(balls: Ball[]) {
   return lines.join('\n')
 }
 
+// Three innings highlights, picked by code so they are always true. Takes one innings, oldest ball first.
+export function highlights(balls: Ball[]) {
+  const { batters, bowlers } = playerStats(balls)
+  const overs = new Map<number, number>()
+  for (const b of balls) overs.set(b.over, (overs.get(b.over) ?? 0) + b.runsBat + b.extras)
+  const [over, runs] = [...overs].sort((a, b) => b[1] - a[1])[0]
+  return [
+    `Top scorer: ${batters[0].name}, ${batters[0].runs} off ${batters[0].balls} balls`,
+    `Best bowler: ${bowlers[0].name}, ${bowlers[0].wickets} for ${bowlers[0].runs}`,
+    `Biggest over: over ${over}, ${runs} runs`,
+  ]
+}
+
 // The most common questions never reach the AI. Returns null if code cannot answer.
 export function codeAnswer(question: string, balls: Ball[]): string | null {
   const q = question.toLowerCase()

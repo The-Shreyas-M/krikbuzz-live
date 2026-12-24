@@ -13,3 +13,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </Theme>,
 )
+
+// Makes the app installable and lets it open offline (public/sw.js). Not in the Vite dev server.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
