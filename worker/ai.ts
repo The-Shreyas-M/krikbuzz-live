@@ -33,6 +33,7 @@ export async function isAbusive(env: Env, text: string, useAi: boolean) {
     'You moderate a cricket fan chat. Reply with one word. BLOCK for insults, abuse, slurs, harassment, threats or sexual content aimed at a person or group, in English or Hinglish. ALLOW for everything else, including cricket talk like "smashed him" or "that killed the chase".',
     text,
     5,
+    1500, // chat must feel instant; if the AI is slow, the word filter above has already run
   )
   return verdict?.toUpperCase().startsWith('BLOCK') ?? false
 }

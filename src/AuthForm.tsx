@@ -11,12 +11,16 @@ export function AuthForm({ onLogin }: { onLogin: (s: Session) => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault()
+    send(isSignup ? 'signup' : 'login', { email, password, name })
+  }
+
+  async function send(action: 'login' | 'signup', body: object) {
     setError('')
     setBusy(true)
     try {
-      onLogin(await post<Session>(`/api/auth/${isSignup ? 'signup' : 'login'}`, { email, password, name }))
+      onLogin(await post<Session>(`/api/auth/${action}`, body))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -38,6 +42,8 @@ export function AuthForm({ onLogin }: { onLogin: (s: Session) => void }) {
           <Button type="submit" variant="primary" label={isSignup ? 'Sign up' : 'Log in'} isLoading={busy} />
           <Button variant="ghost" label={isSignup ? 'I have an account' : 'Create account'} onClick={() => setSignup(!isSignup)} />
         </div>
+        {/* Public demo account (also in the README), so a visitor can try everything in one tap. */}
+        <Button label="Try as demo fan" isDisabled={busy} onClick={() => send('login', { email: 'fan@krikbuzz.test', password: 'fanpass123' })} />
       </form>
   )
 }

@@ -15,6 +15,8 @@ npm run dev                 # http://127.0.0.1:8787
 `npm test` runs the unit tests. `npx tsx scripts/load50.ts` runs 50 WebSocket clients and a reconnect check.
 
 ## Test logins (public, demo data only)
+Or tap **Try as demo fan** in the log-in box.
+
 | Role | Email | Password |
 |---|---|---|
 | Fan | fan@krikbuzz.test | fanpass123 |
